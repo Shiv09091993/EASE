@@ -1,0 +1,46 @@
+import sqlite3
+
+conn = sqlite3.connect("ease.db")
+cursor = conn.cursor()
+
+cursor.execute("DROP TABLE IF EXISTS CONFIG")
+cursor.execute("DROP TABLE IF EXISTS MONITORING")
+
+# CONFIG TABLE (OData mapping)
+cursor.execute("""
+CREATE TABLE CONFIG (
+    task_type TEXT,
+    source_field TEXT,
+    target_field TEXT,
+    endpoint TEXT,
+    method TEXT
+)
+""")
+
+# MONITORING TABLE
+cursor.execute("""
+CREATE TABLE MONITORING (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_type TEXT,
+    request TEXT,
+    response TEXT,
+    status TEXT,
+    error TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)
+""")
+
+# INSERT CONFIG DATA (OData mapping)
+data = [
+    ("SICK_REGISTRATION", "employee", "EmpID", "/sap/opu/odata/sap/ZHR_SICK_SRV/Create", "POST"),
+    ("SICK_REGISTRATION", "start_date", "StartDate", "/sap/opu/odata/sap/ZHR_SICK_SRV/Create", "POST"),
+    ("SICK_REGISTRATION", "end_date", "EndDate", "/sap/opu/odata/sap/ZHR_SICK_SRV/Create", "POST"),
+    ("SICK_REGISTRATION", "sickness_type", "SicknessType", "/sap/opu/odata/sap/ZHR_SICK_SRV/Create", "POST")
+]
+
+cursor.executemany("INSERT INTO CONFIG VALUES (?, ?, ?, ?, ?)", data)
+
+conn.commit()
+conn.close()
+
+print("DB Ready with OData mapping")
